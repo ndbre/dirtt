@@ -92,7 +92,7 @@
 <path d="M1493.0,375 L1507.0,375" fill="none" stroke="#222222" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M1497.0,381 L1503.0,381" fill="none" stroke="#222222" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="1516" y="381" font-size="12" font-weight="normal" text-anchor="start" fill="#444">− bus</text>
-<text x="1375" y="545" font-size="13" font-weight="normal" text-anchor="middle" fill="#9aa0a6">NO contact → Pi GPIO27 + GND (later)</text>
+<text x="1375" y="545" font-size="13" font-weight="normal" text-anchor="middle" fill="#9aa0a6">NO contact → Pi GPIO13 + GND (later)</text>
 <rect x="1640" y="150" width="330" height="560" rx="14" fill="#1d2125" stroke="#000" stroke-width="2"/>
 <text x="1805.0" y="190" font-size="22" font-weight="bold" text-anchor="middle" fill="#ffffff">Cytron MDDRC10</text>
 <text x="1805.0" y="214" font-size="15" font-weight="bold" text-anchor="middle" fill="#f2c94c">switch on MIX</text>
@@ -207,7 +207,7 @@
 <rect x="1080" y="960" width="420" height="490" rx="14" fill="#e8f1e4" stroke="#2e7d32" stroke-width="2.5"/>
 <text x="1110" y="1004" font-size="22" font-weight="bold" text-anchor="start" fill="#1f2328">Rover Pi 3 B</text>
 <text x="1110" y="1030" font-size="14" font-weight="normal" text-anchor="start" fill="#555">+ Adafruit RFM95W LoRa Bonnet (915 MHz)</text>
-<text x="1110" y="1052" font-size="13" font-weight="normal" text-anchor="start" fill="#777">Bonnet uses SPI, CE1, GPIO22, GPIO25,</text>
+<text x="1110" y="1052" font-size="13" font-weight="normal" text-anchor="start" fill="#777">Bonnet uses SPI, CE1, GPIO4, 22-25,</text>
 <text x="1110" y="1070" font-size="13" font-weight="normal" text-anchor="start" fill="#777">OLED on I2C 0x3C; buttons on 5, 6, 12</text>
 <text x="1110" y="1105" font-size="13" font-weight="bold" text-anchor="start" fill="#2e7d32">Use the Bonnet's breakout holes</text>
 <text x="1110" y="1123" font-size="13" font-weight="normal" text-anchor="start" fill="#555">(the Pi header is covered).</text>
@@ -225,9 +225,9 @@
 <rect x="1493" y="1113" width="14" height="14" fill="#f2c94c" stroke="#7a5d00"/>
 <text x="1484" y="1125" font-size="14" font-weight="bold" text-anchor="end" fill="#1f2328">GND</text>
 <rect x="1493" y="1143" width="14" height="14" fill="#f2c94c" stroke="#7a5d00"/>
-<text x="1484" y="1155" font-size="14" font-weight="bold" text-anchor="end" fill="#1f2328">GPIO23</text>
+<text x="1484" y="1155" font-size="14" font-weight="bold" text-anchor="end" fill="#1f2328">GPIO17</text>
 <rect x="1493" y="1173" width="14" height="14" fill="#f2c94c" stroke="#7a5d00"/>
-<text x="1484" y="1185" font-size="14" font-weight="bold" text-anchor="end" fill="#1f2328">GPIO24</text>
+<text x="1484" y="1185" font-size="14" font-weight="bold" text-anchor="end" fill="#1f2328">GPIO27</text>
 <rect x="1493" y="1203" width="14" height="14" fill="#f2c94c" stroke="#7a5d00"/>
 <text x="1484" y="1215" font-size="14" font-weight="bold" text-anchor="end" fill="#1f2328">GND</text>
 <rect x="1493" y="1233" width="14" height="14" fill="#f2c94c" stroke="#7a5d00"/>
@@ -239,7 +239,7 @@
 <rect x="1493" y="1323" width="14" height="14" fill="#f2c94c" stroke="#7a5d00"/>
 <text x="1484" y="1335" font-size="14" font-weight="bold" text-anchor="end" fill="#1f2328">SCL</text>
 <rect x="1493" y="1353" width="14" height="14" fill="#eeeeee" stroke="#aaa"/>
-<text x="1484" y="1365" font-size="14" font-weight="bold" text-anchor="end" fill="#9aa0a6">GPIO27</text>
+<text x="1484" y="1365" font-size="14" font-weight="bold" text-anchor="end" fill="#9aa0a6">GPIO13</text>
 <rect x="1493" y="1383" width="14" height="14" fill="#eeeeee" stroke="#aaa"/>
 <text x="1484" y="1395" font-size="14" font-weight="bold" text-anchor="end" fill="#9aa0a6">GPIO16</text>
 <rect x="1493" y="1413" width="14" height="14" fill="#eeeeee" stroke="#aaa"/>
