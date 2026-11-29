@@ -78,6 +78,7 @@ class Base:
         self._load_results()
         self.next_probe_id = max([int(r["probe_id"]) for r in self.rows if r.get("probe_id")] + [0]) + 1
         self.map_dirty = threading.Event()
+        self.on_other = None             # dirtt.py: gets packets this class doesn't use
         if self.rows:
             self.map_dirty.set()
 
@@ -181,6 +182,8 @@ class Base:
             d = L.unpack_data(p)
             if d:
                 self._save_result(*d)
+        elif self.on_other is not None:
+            self.on_other(p)
 
     def run(self):
         last_hb = 0.0
@@ -330,7 +333,7 @@ def ui(stdscr, base, web_url):
     except curses.error:
         GOOD = BAD = WARN = curses.A_BOLD
     moving = ""
-    while True:
+    while not base.stop_event.is_set():      # dirtt.py ends remote control this way
         k = stdscr.getch()
         while k != -1:
             st = base.status
