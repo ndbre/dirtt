@@ -22,6 +22,12 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 PY="$(command -v python3)"
 ME="$(id -un)"
 echo "dirtt.py $ROLE from $DIR, python $PY, user $ME"
+if ! "$PY" -c "import board, adafruit_rfm9x" 2>/dev/null; then
+    echo "This python can't load the LoRa Bonnet libraries (board, adafruit_rfm9x)."
+    echo "Activate the venv that has them first:  source ~/soil/venv/bin/activate"
+    echo "(or install them into it: pip install adafruit-blinka adafruit-circuitpython-rfm9x adafruit-circuitpython-ssd1306)"
+    exit 1
+fi
 
 if ! command -v tmux >/dev/null; then
     sudo apt-get install -y tmux || true

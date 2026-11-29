@@ -2246,6 +2246,10 @@ def main():
         pass
     try:
         app = App(args.role, args)
+    except ImportError as e:
+        sys.exit(f"Could not start: {e}\nThis python ({sys.executable}) is missing a package. Use the "
+                 "venv that has them (source ~/soil/venv/bin/activate), or install them into it: "
+                 "pip install adafruit-blinka adafruit-circuitpython-rfm9x adafruit-circuitpython-ssd1306")
     except Exception as e:
         sys.exit(f"Could not start: {e}\nCheck SPI is on, the Bonnet is seated, and nothing else "
                  "(rover.py, base.py, an old service) is using the radio.")
