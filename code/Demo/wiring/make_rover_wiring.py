@@ -158,7 +158,7 @@ wire([(EX + 175, EY + 85), (EX + 210, EY + 85), (EX + 210, EY - 30), (RX + 60, E
 tag(EX - 40, FY[2] - 10, "18 AWG", EST)
 wire([(RX + 170, RY + 177), (RX + 170, RY + 195), (RX + 240, RY + 195), (RX + 240, RY + 205)], BLK, 2.5)
 gnd(RX + 240, RY + 205, "− bus")
-text(EX + 125, EY + 145, "NO contact → Pi GPIO27 + GND (later)", 13, "normal", "middle", GRY)
+text(EX + 125, EY + 145, "NO contact → Pi GPIO13 + GND (later)", 13, "normal", "middle", GRY)
 
 # ============================================================================== MDDRC10 + MOTORS
 MX, MY, MW, MH = 1640, 150, 330, 560
@@ -242,7 +242,7 @@ PX, PY, PW, PH = 1080, 960, 420, 490
 box(PX, PY, PW, PH, "#e8f1e4", "#2e7d32", 2.5, 14)
 text(PX + 30, PY + 44, "Rover Pi 3 B", 22, "bold")
 text(PX + 30, PY + 70, "+ Adafruit RFM95W LoRa Bonnet (915 MHz)", 14, "normal", "start", "#555")
-text(PX + 30, PY + 92, "Bonnet uses SPI, CE1, GPIO22, GPIO25,", 13, "normal", "start", "#777")
+text(PX + 30, PY + 92, "Bonnet uses SPI, CE1, GPIO4, 22-25,", 13, "normal", "start", "#777")
 text(PX + 30, PY + 110, "OLED on I2C 0x3C; buttons on 5, 6, 12", 13, "normal", "start", "#777")
 text(PX + 30, PY + 145, "Use the Bonnet's breakout holes", 13, "bold", "start", "#2e7d32")
 text(PX + 30, PY + 163, "(the Pi header is covered).", 13, "normal", "start", "#555")
@@ -250,13 +250,13 @@ text(PX + 30, PY + 163, "(the Pi header is covered).", 13, "normal", "start", "#
 wire([(PX + 60, PY), (PX + 60, PY - 50)], "#444", 3)
 wire([(PX + 45, PY - 50), (PX + 75, PY - 50)], "#444", 3)
 text(PX + 85, PY - 40, "antenna", 13, "normal", "start", "#555")
-PINS = ["5V", "GND", "GPIO18", "GPIO19", "GND", "GPIO23", "GPIO24", "GND", "3V3", "GND", "SDA", "SCL",
-        "GPIO27", "GPIO16", "GPIO20"]
+PINS = ["5V", "GND", "GPIO18", "GPIO19", "GND", "GPIO17", "GPIO27", "GND", "3V3", "GND", "SDA", "SCL",
+        "GPIO13", "GPIO16", "GPIO20"]
 PIN_Y = {}
 for i, p in enumerate(PINS):
     y = PY + 40 + i * 30
     PIN_Y[(p, i)] = y
-    later = p in ("GPIO27", "GPIO16", "GPIO20")
+    later = p in ("GPIO13", "GPIO16", "GPIO20")
     add(f'<rect x="{PX + PW - 7}" y="{y - 7}" width="14" height="14" fill="{"#eeeeee" if later else "#f2c94c"}" '
         f'stroke="{"#aaa" if later else "#7a5d00"}"/>')
     text(PX + PW - 16, y + 5, p, 14, "bold", "end", GRY if later else "#1f2328")
