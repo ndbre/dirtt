@@ -73,6 +73,7 @@ TILT_LIMIT_DEG = 0.75       # tune with: python3 rover.py --tilt-test (push the 
 TILT_HOLD_S = 0.2           # tilt must last this long, so a bump or vibration doesn't trip it
 TILT_BASELINE_S = 1.0       # 'level' is measured at each spot just before the probe goes down
 TILT_REQUIRED = True        # refuse to probe if the MPU-6050 isn't answering
+IMU_MAX_MISSES = 10         # failed tilt reads in a row (~0.2 s) before "sensor gone, stop"
 
 # ---- soil sensor (RS485 4-in-1), from the team's soil_test.py ----
 SENSOR_PORT = "/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_BH006RAQ-if00-port0"
@@ -304,13 +305,19 @@ class Mpu6050:
         who = self.bus.read_byte_data(addr, self.WHO_AM_I)
         if who not in (0x68, 0x70, 0x72, 0x98):           # 0x68 = MPU-6050; clones differ
             log(f"tilt sensor: WHO_AM_I = 0x{who:02x}, not a genuine MPU-6050, trying anyway")
-        self.bus.write_byte_data(addr, self.PWR_MGMT_1, 0x01)   # wake up, gyro clock
-        self.bus.write_byte_data(addr, self.CONFIG, 0x03)       # 44 Hz low-pass: less vibration
-        self.bus.write_byte_data(addr, self.ACCEL_CONFIG, 0x00) # +/-2 g, the finest range
+        self._setup()
+
+    def _setup(self):
+        self.bus.write_byte_data(self.addr, self.PWR_MGMT_1, 0x01)   # wake up, gyro clock
+        self.bus.write_byte_data(self.addr, self.CONFIG, 0x03)       # 44 Hz low-pass: less vibration
+        self.bus.write_byte_data(self.addr, self.ACCEL_CONFIG, 0x00) # +/-2 g, the finest range
         time.sleep(0.05)
 
     def read_g(self):
         d = self.bus.read_i2c_block_data(self.addr, self.ACCEL_XOUT_H, 6)
+        if not any(d):                    # all zeros: it reset (power dip) and went back to sleep
+            self._setup()
+            raise OSError("tilt sensor had reset; woke it up again")
         v = [(d[i] << 8 | d[i + 1]) for i in (0, 2, 4)]
         return tuple((x - 65536 if x > 32767 else x) / 16384.0 for x in v)
 
@@ -358,13 +365,21 @@ def angle_deg(a, b):
 
 
 def average_g(imu, seconds, abort=None):
-    samples, end = [], time.monotonic() + seconds
+    samples, end, misses = [], time.monotonic() + seconds, 0
     while time.monotonic() < end:
-        samples.append(imu.read_g())
+        try:
+            samples.append(imu.read_g())
+            misses = 0
+        except OSError:
+            misses += 1
+            if misses > IMU_MAX_MISSES:
+                raise
         if abort is not None and abort.wait(0.02):
             return None
         if abort is None:
             time.sleep(0.02)
+    if not samples:
+        raise OSError("no tilt readings")
     return mean_vec(samples)
 
 
@@ -547,11 +562,21 @@ class Rover:
             self.act.actuator(+1)
             window = collections.deque(maxlen=5)          # ~0.1 s of readings
             end = time.monotonic() + EXTEND_S
-            over_since, peak = None, 0.0
+            over_since, peak, misses, glitches = None, 0.0, 0, 0
             while time.monotonic() < end:
                 if self.abort.wait(0.02):
                     return "stopped"
-                window.append(self.imu.read_g())
+                try:
+                    window.append(self.imu.read_g())
+                    misses = 0
+                except OSError as e:             # motor noise on I2C: a few misses are OK
+                    misses += 1
+                    glitches += 1
+                    if misses > IMU_MAX_MISSES:
+                        raise
+                    if glitches == 1:
+                        log(f"probe {probe_id}: tilt read glitch ({e}), carrying on")
+                    continue
                 ang = angle_deg(mean_vec(window), level)
                 peak = max(peak, ang)
                 if ang > TILT_LIMIT_DEG:
@@ -562,10 +587,12 @@ class Rover:
                         return "blocked"
                 else:
                     over_since = None
-            log(f"probe {probe_id}: down, most tilt {peak:.2f} deg")
+            log(f"probe {probe_id}: down, most tilt {peak:.2f} deg"
+                + (f", {glitches} tilt read glitches" if glitches else ""))
             return "ok"
-        except OSError as e:                               # I2C error: fail safe
-            log(f"probe {probe_id}: tilt sensor error ({e}); raising the probe")
+        except OSError as e:                               # sensor gone for > 0.2 s: fail safe
+            log(f"probe {probe_id}: tilt sensor not answering ({e}); raising the probe. "
+                "Check its 4 wires (short, tight, away from the motor wires).")
             return "imu"
 
     def _jog_job(self, direction, seconds):
