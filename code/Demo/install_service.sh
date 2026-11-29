@@ -8,6 +8,11 @@
 #        sudo systemctl stop dirtt-demo     stop it (e.g. to run rover.py by hand)
 #        sudo systemctl disable dirtt-demo  don't start it at boot any more
 set -e
+if [ "$(id -u)" = 0 ]; then
+    echo "Run this WITHOUT sudo (it asks for sudo itself). As root the service would run as root,"
+    echo "with root's python instead of the venv, and keep its logs in /root."
+    exit 1
+fi
 ROLE="$1"
 if [ "$ROLE" != base ] && [ "$ROLE" != rover ]; then
     echo "usage: $0 base|rover"
@@ -18,7 +23,27 @@ PY="$(command -v python3)"
 ME="$(id -un)"
 echo "dirtt.py $ROLE from $DIR, python $PY, user $ME"
 
-command -v tmux >/dev/null || sudo apt-get install -y tmux
+if ! command -v tmux >/dev/null; then
+    sudo apt-get install -y tmux || true
+fi
+if command -v tmux >/dev/null; then
+    START="Type=forking
+ExecStart=/usr/bin/tmux new-session -d -s dirtt \"cd '$DIR' && while true; do '$PY' dirtt.py $ROLE; echo 'dirtt.py stopped. Restarting in 3 s (Ctrl+C now to leave it stopped).'; sleep 3; done\"
+ExecStop=/usr/bin/tmux kill-session -t dirtt
+Restart=on-failure"
+    WATCH="tmux attach -t dirtt   (leave: Ctrl+B, then D)"
+else
+    echo
+    echo "tmux isn't installed (no internet?). Installing WITHOUT it: the buttons work, but there is"
+    echo "no keyboard window, so remote-control driving (item 7) can't be used from the service."
+    echo "Get the Pi online once and run this script again to add tmux."
+    echo
+    START="Type=simple
+ExecStart='$PY' dirtt.py $ROLE
+StandardInput=null
+Restart=always"
+    WATCH="journalctl -u dirtt-demo -f   (Ctrl+C to stop watching)"
+fi
 
 # Two programs can't share the LoRa Bonnet: turn off the older services if they're on.
 for old in dirtt-rover dirtt-base; do
@@ -43,12 +68,10 @@ After=$AFTER
 $WANTS
 
 [Service]
-Type=forking
 User=$ME
 WorkingDirectory=$DIR
-ExecStart=/usr/bin/tmux new-session -d -s dirtt "cd '$DIR' && while true; do '$PY' dirtt.py $ROLE; echo 'dirtt.py stopped. Restarting in 3 s (Ctrl+C now to leave it stopped).'; sleep 3; done"
-ExecStop=/usr/bin/tmux kill-session -t dirtt
-Restart=on-failure
+Environment=PYTHONUNBUFFERED=1
+$START
 RestartSec=5
 
 [Install]
@@ -61,4 +84,4 @@ sudo systemctl restart dirtt-demo
 sleep 2
 systemctl --no-pager --lines=0 status dirtt-demo || true
 echo
-echo "Running. Watch it with:  tmux attach -t dirtt   (leave: Ctrl+B, then D)"
+echo "Running. Watch it with:  $WATCH"
