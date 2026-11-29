@@ -6,7 +6,7 @@ Built on the team's rover.py (radio link, soil sensor, CSV upload), plus remote 
     - LoRa link to the base: heartbeat, status, soil results sent with ACK and resent until received
     - driving: the base sends throttle/steering over LoRa; the rover sends R/C pulses to the
       Cytron MDDRC10 from GPIO18/19 (driver switch on MIX); stops if commands stop for 1 s
-    - probe: the linear actuator runs on its own Adafruit DRV8871 driver (GPIO23/24). One command
+    - probe: the linear actuator runs on its own Adafruit DRV8871 driver (GPIO17/27). One command
       from the base runs the whole cycle: probe down, read the soil, average, probe up, save the
       result, send it to the base. (Fallback without the DRV8871: ACT_DRIVER = "mddrc10" and plug
       the actuator into the MDDRC10 in place of the motors, PROBE mode.)
@@ -57,8 +57,8 @@ MAX_DRIVE_PCT = 60           # speed cap while driving
 # ---- linear actuator ----
 ACT_DRIVER = "drv8871"       # "drv8871": its own driver, probe from any mode, no plug swapping
                              # "mddrc10": fallback, actuator plugged into the MDDRC10 (PROBE mode)
-ACT_IN1_PIN = 23             # DRV8871 IN1 (BCM). IN1 high, IN2 low = OUT1 positive
-ACT_IN2_PIN = 24             # DRV8871 IN2
+ACT_IN1_PIN = 17             # DRV8871 IN1 (BCM). IN1 high, IN2 low = OUT1 positive
+ACT_IN2_PIN = 27             # DRV8871 IN2. NOT 23/24: the LoRa Bonnet's radio drives those (DIO1/DIO2)
 ACT_PCT = 100                # actuator speed on the MDDRC10, % (the DRV8871 always runs full speed)
 ACT_EXTEND_SIGN = +1         # if "probe down" pulls the probe UP, change this to -1
 EXTEND_S = 15.0              # run time down. Its own limit switch stops it at the end of travel,
