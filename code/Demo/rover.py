@@ -141,9 +141,10 @@ class Mddrc10:
         pct = max(-cap, min(cap, pct))
         return int(round(NEUTRAL_US + pct * FULLSCALE_US / 100))
 
-    def drive(self, throttle, steering):
+    def drive(self, throttle, steering, cap=None):
+        cap = MAX_DRIVE_PCT if cap is None else cap
         with self.lock:
-            self.target = [self._us(throttle, MAX_DRIVE_PCT), self._us(steering, MAX_DRIVE_PCT)]
+            self.target = [self._us(throttle, cap), self._us(steering, cap)]
             self.deadman_until = time.monotonic() + DRIVE_DEADMAN_S
 
     def actuator(self, direction):
@@ -411,6 +412,8 @@ class Rover:
         self.link_lost = False
         self.sent_index = self._load_sent_index()
         self.hb_pending = None
+        self.on_other = None                     # dirtt.py: gets packets this class doesn't use
+        self.last_extend = {}                    # timing of the last tilt-guarded extend
 
     # ---------- results file and upload (the team's soil_data.csv mechanism) ----------
     def _load_sent_index(self):
@@ -548,6 +551,7 @@ class Rover:
             window = collections.deque(maxlen=5)          # ~0.1 s of readings
             end = time.monotonic() + EXTEND_S
             over_since, peak = None, 0.0
+            self.last_extend = {"started": time.monotonic()}
             while time.monotonic() < end:
                 if self.abort.wait(0.02):
                     return "stopped"
@@ -557,12 +561,15 @@ class Rover:
                 if ang > TILT_LIMIT_DEG:
                     over_since = over_since or time.monotonic()
                     if time.monotonic() - over_since >= TILT_HOLD_S:
+                        self.last_extend.update(over_since=over_since, detected=time.monotonic(),
+                                                angle=ang, peak=peak)
                         log(f"probe {probe_id}: BLOCKED, rover tipped {ang:.2f} deg "
                             f"(limit {TILT_LIMIT_DEG}); raising the probe")
                         return "blocked"
                 else:
                     over_since = None
             log(f"probe {probe_id}: down, most tilt {peak:.2f} deg")
+            self.last_extend.update(peak=peak)
             return "ok"
         except OSError as e:                               # I2C error: fail safe
             log(f"probe {probe_id}: tilt sensor error ({e}); raising the probe")
@@ -659,6 +666,8 @@ class Rover:
             self.handle_cmd(p)
         elif t == L.MSG_HEARTBEAT:
             self.hb_pending = (p[1], self.radio.last_rssi)
+        elif self.on_other is not None:
+            self.on_other(p)
 
     def run(self):
         log("radio link running")
