@@ -46,9 +46,18 @@
 
 const deliverableGroups = [
     {
+        title: "Final Design Document",
+        folder: "FDD",
+        versions: [
+            { date: "2026-12-03", formats: ["pdf"] }
+        ]
+    },
+
+    {
         title: "Final Design Review",
         folder: "FDR",
         versions: [
+            { date: "2026-12-03", formats: ["pptx", "pdf"] },
             { date: "2026-11-20", formats: ["pptx", "pdf"] },
             { date: "2026-11-17", formats: ["pptx", "pdf"] },
             { date: "2026-11-15", formats: ["pptx", "pdf"] }
@@ -59,6 +68,7 @@ const deliverableGroups = [
         title: "Design Approach",
         folder: "DA",
         versions: [
+            { date: "2026-11-13", formats: ["docx", "pdf"] },
             { date: "2026-11-06", formats: ["docx", "pdf"] },
             { date: "2026-11-05", formats: ["docx", "pdf"] }
         ]
